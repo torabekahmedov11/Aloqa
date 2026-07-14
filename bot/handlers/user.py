@@ -17,8 +17,8 @@ async def cmd_start(message: Message, state: FSMContext):
     await state.clear()
     text = f"Assalomu alaykum, <b>{html.escape(message.from_user.full_name)}</b>!\n\n" \
            f"Bu yerda siz o'zingizga kerakli Telegram bot yoki Web-sayt xizmatlari bilan tanishishingiz va buyurtma berishingiz mumkin."
-    await message.answer(text, reply_markup=reply_main_menu())
-    await message.answer("👇 Kerakli bo'limni tanlang:", reply_markup=main_menu_kb(), parse_mode="HTML")
+    await message.answer(text, reply_markup=reply_main_menu(), parse_mode="HTML")
+    await message.answer("👇 Kerakli bo'limni pastdagi menyu orqali tanlashingiz mumkin.", parse_mode="HTML")
 
 @router.message(F.text == "🏠 Asosiy menyu")
 async def process_main_menu_text(message: Message, state: FSMContext):
@@ -28,6 +28,14 @@ async def process_main_menu_text(message: Message, state: FSMContext):
 async def process_contact_text(message: Message):
     text = f"Biz bilan bog'lanish uchun quyidagi profilga yozishingiz mumkin: @{CONTACT_USERNAME}"
     await message.answer(text)
+
+@router.message(F.text == "🤖 Bot turlari")
+async def msg_bot_types(message: Message):
+    await message.answer(BOT_TYPES_TEXT, parse_mode="HTML")
+
+@router.message(F.text == "ℹ️ Batafsil ma'lumot")
+async def msg_details(message: Message):
+    await message.answer(DETAILS_TEXT, parse_mode="HTML")
 
 @router.callback_query(F.data == "btn_bot_types")
 async def process_bot_types(callback: CallbackQuery):
@@ -39,11 +47,11 @@ async def process_details(callback: CallbackQuery):
     await callback.message.answer(DETAILS_TEXT, parse_mode="HTML")
     await callback.answer()
 
-@router.callback_query(F.data == "btn_prices")
-async def process_prices(callback: CallbackQuery):
+@router.message(F.text == "💰 Narxlar")
+async def msg_prices(message: Message):
     prices = await get_all_prices()
     if not prices:
-        await callback.message.answer("Hozircha narxlar ro'yxati shakllantirilmoqda. Tez orada ma'lumotlar qo'shiladi.")
+        await message.answer("Hozircha narxlar ro'yxati shakllantirilmoqda. Tez orada ma'lumotlar qo'shiladi.")
     else:
         text = "💰 <b>Xizmat narxlari (taxminiy):</b>\n\n"
         for p in prices:
@@ -51,14 +59,18 @@ async def process_prices(callback: CallbackQuery):
             if p.description:
                 text += f" — <i>{html.escape(p.description)}</i>"
             text += "\n"
-        await callback.message.answer(text, parse_mode="HTML")
+        await message.answer(text, parse_mode="HTML")
+
+@router.callback_query(F.data == "btn_prices")
+async def process_prices(callback: CallbackQuery):
+    await msg_prices(callback.message)
     await callback.answer()
 
-@router.callback_query(F.data == "btn_examples")
-async def process_examples(callback: CallbackQuery):
+@router.message(F.text == "📂 Namunalar")
+async def msg_examples(message: Message):
     examples = await get_all_examples()
     if not examples:
-        await callback.message.answer("Hozircha namunalar ro'yxati shakllantirilmoqda.")
+        await message.answer("Hozircha namunalar ro'yxati shakllantirilmoqda.")
     else:
         text = "📂 <b>Bizning ishlarimiz (Namunalar):</b>\n\n"
         for idx, e in enumerate(examples, 1):
@@ -68,15 +80,23 @@ async def process_examples(callback: CallbackQuery):
             if e.link:
                 text += f"   🔗 <a href='{e.link}'>Havola orqali ko'rish</a>\n"
             text += "\n"
-        await callback.message.answer(text, parse_mode="HTML", disable_web_page_preview=True)
+        await message.answer(text, parse_mode="HTML", disable_web_page_preview=True)
+
+@router.callback_query(F.data == "btn_examples")
+async def process_examples(callback: CallbackQuery):
+    await msg_examples(callback.message)
     await callback.answer()
 
 # --- Order FSM ---
+@router.message(F.text == "📞 Buyurtma berish")
+async def msg_order_start(message: Message, state: FSMContext):
+    await state.clear()
+    await message.answer("📝 Iltimos, ismingizni kiriting:", reply_markup=cancel_order_kb())
+    await state.set_state(OrderFSM.name)
+
 @router.callback_query(F.data == "btn_order")
 async def process_order_start(callback: CallbackQuery, state: FSMContext):
-    await state.clear()
-    await callback.message.answer("📝 Iltimos, ismingizni kiriting:", reply_markup=cancel_order_kb())
-    await state.set_state(OrderFSM.name)
+    await msg_order_start(callback.message, state)
     await callback.answer()
 
 @router.callback_query(F.data == "btn_cancel")

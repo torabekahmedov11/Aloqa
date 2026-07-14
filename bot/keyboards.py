@@ -3,7 +3,10 @@ from config import CONTACT_USERNAME
 
 def reply_main_menu() -> ReplyKeyboardMarkup:
     kb = ReplyKeyboardMarkup(keyboard=[
-        [KeyboardButton(text="🏠 Asosiy menyu"), KeyboardButton(text="👨‍💻 Biz bilan aloqa")]
+        [KeyboardButton(text="📞 Buyurtma berish")],
+        [KeyboardButton(text="🤖 Bot turlari"), KeyboardButton(text="💰 Narxlar")],
+        [KeyboardButton(text="📂 Namunalar"), KeyboardButton(text="ℹ️ Batafsil ma'lumot")],
+        [KeyboardButton(text="👨‍💻 Biz bilan aloqa")]
     ], resize_keyboard=True)
     return kb
 
