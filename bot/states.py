@@ -4,6 +4,8 @@ class OrderFSM(StatesGroup):
     name = State()
     description = State()
     budget = State()
+    contact = State()
+    comment = State()
     
 class PriceAdminFSM(StatesGroup):
     title = State()

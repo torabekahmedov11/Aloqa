@@ -1,5 +1,6 @@
 import html
-from aiogram import Router, F
+import re
+from aiogram import Router, F, Bot
 from aiogram.types import Message, CallbackQuery
 from aiogram.filters import Command
 from aiogram.fsm.context import FSMContext
@@ -28,6 +29,26 @@ async def process_admin_back(callback: CallbackQuery, state: FSMContext):
     await state.clear()
     await callback.message.edit_text("👑 <b>Admin panel\nBo'limni tanlang:</b>", reply_markup=admin_panel_kb(), parse_mode="HTML")
     await callback.answer()
+
+@router.message(F.reply_to_message)
+async def process_admin_reply(message: Message, bot: Bot):
+    if not is_admin(message.from_user.id):
+        return
+    
+    original_text = message.reply_to_message.text or ""
+    match = re.search(r"ID:\s+(\d+)", original_text)
+    
+    if match:
+        user_id = int(match.group(1))
+        try:
+            await bot.send_message(
+                user_id, 
+                f"👨‍💻 <b>Admin javob maktubi:</b>\n\n{message.text}", 
+                parse_mode="HTML"
+            )
+            await message.reply("✅ Mijozga javobingiz yetkazildi!")
+        except Exception as e:
+            await message.reply(f"❌ Xatolik yuz berdi (Mijoz botni bloklagan, o'chirib yuborgan yoki bot orqali yoza olmaysiz): {e}")
 
 # --- Prices Admin ---
 

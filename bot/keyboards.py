@@ -1,5 +1,11 @@
-from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
+from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton, ReplyKeyboardMarkup, KeyboardButton
 from config import CONTACT_USERNAME
+
+def reply_main_menu() -> ReplyKeyboardMarkup:
+    kb = ReplyKeyboardMarkup(keyboard=[
+        [KeyboardButton(text="🏠 Asosiy menyu"), KeyboardButton(text="👨‍💻 Biz bilan aloqa")]
+    ], resize_keyboard=True)
+    return kb
 
 def main_menu_kb() -> InlineKeyboardMarkup:
     kb = InlineKeyboardMarkup(inline_keyboard=[
