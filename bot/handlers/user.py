@@ -103,7 +103,7 @@ async def process_order_start(callback: CallbackQuery, state: FSMContext):
 async def process_cancel_order(callback: CallbackQuery, state: FSMContext):
     await state.clear()
     await callback.message.delete()
-    await callback.message.answer("❌ Harakat bekor qilindi.", reply_markup=main_menu_kb())
+    await callback.message.answer("❌ Harakat bekor qilindi.", reply_markup=reply_main_menu())
     await callback.answer()
 
 @router.message(OrderFSM.name)
@@ -172,5 +172,5 @@ async def _finish_order(message: Message, comment: str, state: FSMContext, bot: 
     except Exception as e:
         print(f"Failed to send to admin: {e}")
         
-    await message.answer("✅ Rahmat! So'rovingiz qabul qilindi. Tez orada siz bilan bog'lanamiz.", reply_markup=main_menu_kb())
+    await message.answer("✅ Rahmat! So'rovingiz qabul qilindi. Tez orada siz bilan bog'lanamiz.", reply_markup=reply_main_menu())
     await state.clear()
